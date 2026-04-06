@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Admin Panel</title>
+
+<style>
+body { margin:0; font-family:Arial; background:#f4f6f9; }
+.header { background:#2c3e50; color:white; padding:15px; text-align:center; }
+.container { display:flex; }
+.sidebar { width:220px; height:100vh; background:#34495e; }
+.sidebar a { display:block; color:white; padding:15px; cursor:pointer; }
+.sidebar a:hover { background:#1abc9c; }
+.main { flex:1; padding:20px; }
+.card { background:white; padding:20px; margin-bottom:20px; border-radius:10px; }
+input, select { padding:10px; margin:5px; width:200px; }
+button { padding:10px; background:#1abc9c; color:white; border:none; }
+</style>
+</head>
+
+<body>
+
+<div class="header"><h2>Admin Panel</h2></div>
+
+<div class="container">
+
+<div class="sidebar">
+<a onclick="showSection('student')">👨‍🎓 Students</a>
+<a onclick="showSection('marks')">📊 Marks</a>
+<a onclick="showSection('attendance')">📅 Attendance</a>
+<a onclick="showSection('info')">📢 Info</a>
+<a onclick="showSection('library')">📚 Library</a>
+<a onclick="showSection('sports')">🏆 Sports</a>
+<a onclick="showSection('fees')">🧾 Fees</a>
+<a onclick="showSection('timetable')">📅 Timetable</a>
+<a onclick="showSection('assignment')">📝 Assignments</a>
+<a onclick="showSection('notification')">📢 Notifications</a>
+<a onclick="showSection('placement')">🎓 Placement</a>
+</div>
+
+<div class="main">
+
+<!-- STUDENT -->
+<div id="studentSection" class="card">
+<h3>Student Details</h3>
+<input id="s_name" placeholder="Name">
+<input id="dept" placeholder="Department">
+<input id="section" placeholder="Section">
+<input id="year" placeholder="Year"><br>
+
+<input id="join_year" placeholder="Join Year">
+<input id="admission_no" placeholder="Admission No"><br>
+
+<input id="email" placeholder="Email">
+<input id="phone" placeholder="Phone"><br>
+
+<input id="dob" placeholder="DOB">
+<input id="percentage" placeholder="Total %"><br>
+
+<button onclick="addStudentDetails()">Save</button>
+</div>
+
+<!-- MARKS -->
+<div id="marksSection" class="card" style="display:none;">
+<h3>Marks</h3>
+<input id="m_name" placeholder="Student Name">
+<input id="semester" placeholder="Semester"><br>
+
+<select id="exam">
+<option>Internal1</option>
+<option>Internal2</option>
+<option>Model</option>
+<option>Semester</option>
+</select><br>
+
+<input id="sub1" placeholder="Subject1">
+<input id="mark1" placeholder="Mark"><br>
+<input id="sub2" placeholder="Subject2">
+<input id="mark2" placeholder="Mark"><br>
+<input id="sub3" placeholder="Subject3">
+<input id="mark3" placeholder="Mark"><br>
+<input id="sub4" placeholder="Subject4">
+<input id="mark4" placeholder="Mark"><br>
+
+<button onclick="addMarks()">Add</button>
+
+
+<input id="del_name" placeholder="Student Name">
+<input id="del_sub" placeholder="Subject">
+<button onclick="deleteMark()">Delete Mark</button></div>
+<!-- ATTENDANCE -->
+<div id="attendanceSection" class="card" style="display:none;">
+<h3>Attendance</h3>
+<input id="att_name" placeholder="Name">
+<input id="attendance" placeholder="%"><br>
+<button onclick="addAttendance()">Save</button>
+
+<h3>📅 Add Monthly Attendance</h3>
+
+<input id="att_name" placeholder="Student Name"><br><br>
+
+<select id="semester">
+<option value="sem1">Sem 1 (Jun–Dec)</option>
+<option value="sem2">Sem 2 (Jan–May)</option>
+</select><br><br>
+
+<select id="month">
+<option>June</option>
+<option>July</option>
+<option>August</option>
+<option>September</option>
+<option>October</option>
+<option>November</option>
+<option>December</option>
+<option>January</option>
+<option>February</option>
+<option>March</option>
+<option>April</option>
+<option>May</option>
+</select><br><br>
+
+<input type="number" id="percentage" placeholder="Attendance %" min="0" max="100"><br><br>
+
+<button onclick="addMonthAttendance()">Save</button></div>
+<!-- INFO -->
+<div id="infoSection" class="card" style="display:none;">
+<h3>Info</h3>
+<input id="type" placeholder="Type">
+<input id="content" placeholder="Content">
+<button onclick="addInfo()">Add</button>
+</div>
+
+<!-- LIBRARY -->
+<div id="librarySection" class="card" style="display:none;">
+<h3>Library</h3>
+<input id="lib_name" placeholder="Name">
+<input id="book" placeholder="Book">
+<input id="issue" placeholder="Issue Date">
+<input id="return" placeholder="Return Date">
+<button onclick="addLibrary()">Add</button>
+</div>
+
+<!-- SPORTS -->
+<div id="sportsSection" class="card" style="display:none;">
+<h3>Sports</h3>
+<input id="sport_name" placeholder="Sport">
+<input id="event" placeholder="Event">
+<input id="date" placeholder="Date">
+<button onclick="addSports()">Add</button>
+</div>
+
+<!-- FEES -->
+<div id="feesSection" class="card" style="display:none;">
+<h3>Fees</h3>
+<input id="f_name">
+<input id="amount">
+<select id="status"><option>Paid</option><option>Pending</option></select>
+<button onclick="addFees()">Add</button>
+</div>
+
+<!-- TIMETABLE -->
+<div id="timetableSection" class="card" style="display:none;">
+<h3>Timetable</h3>
+<input id="day">
+<input id="subject">
+<input id="time">
+<button onclick="addTimetable()">Add</button>
+</div>
+
+<!-- ASSIGNMENT -->
+<div id="assignmentSection" class="card" style="display:none;">
+<h3>Assignment</h3>
+<input id="a_name">
+<input id="title">
+<input id="due">
+<button onclick="addAssignment()">Add</button>
+</div>
+
+<!-- NOTIFICATION -->
+<div id="notificationSection" class="card" style="display:none;">
+<h3>Notification</h3>
+<input id="note">
+<button onclick="addNotification()">Add</button>
+</div>
+
+<!-- PLACEMENT -->
+<div id="placementSection" class="card" style="display:none;">
+<h3>Placement</h3>
+<input id="company">
+<input id="date">
+<button onclick="addPlacement()">Add</button>
+</div>
+
+</div>
+</div>
+
+<script>
+function showSection(section){
+
+let sections = [
+"studentSection","marksSection","attendanceSection","infoSection",
+"librarySection","sportsSection","feesSection","timetableSection",
+"assignmentSection","notificationSection","placementSection"
+];
+
+sections.forEach(id=>{
+    let el = document.getElementById(id);
+    if(el) el.style.display = "none";
+});
+
+let active = document.getElementById(section + "Section");
+if(active) active.style.display = "block";
+}
+</script>
+
+<script>
+
+// ✅ FIXED STUDENT ADD (IMPORTANT)
+
+function addStudentDetails(){
+
+let data = {
+    name: document.getElementById("s_name").value.toLowerCase().trim(),
+    dob: document.getElementById("dob").value,
+    email: document.getElementById("email").value,
+    phone: document.getElementById("phone").value,
+    department: document.getElementById("dept").value,
+    section: document.getElementById("section").value,
+    year: document.getElementById("year").value,
+    join_year: document.getElementById("join_year").value,
+    admission_no: document.getElementById("admission_no").value,
+    attendance: 0,
+    internal_marks: 0,
+    model_marks: 0,
+    semester_marks: 0,
+    total_percentage: document.getElementById("percentage").value,
+    fees: "Pending"
+};
+
+fetch("/add_student", {
+method:"POST",
+headers:{ "Content-Type":"application/json" },
+body: JSON.stringify(data)
+})
+.then(res=>res.json())
+.then(res=>{
+    alert("✅ Student Full Details Saved");
+});
+}
+
+// ✅ MARKS FIX
+function addMarks(){
+
+    let name = document.getElementById("m_name").value.trim().toLowerCase();
+    let sem = document.getElementById("semester").value;
+    let exam = document.getElementById("exam").value;
+
+    let subjects = [
+        {sub: "sub1", mark: "mark1"},
+        {sub: "sub2", mark: "mark2"},
+        {sub: "sub3", mark: "mark3"},
+        {sub: "sub4", mark: "mark4"}
+    ];
+
+    subjects.forEach(s=>{
+        let subject = document.getElementById(s.sub).value;
+        let mark = document.getElementById(s.mark).value;
+
+        if(subject && mark){
+            fetch("/add_marks", {
+                method:"POST",
+                headers:{"Content-Type":"application/json"},
+                body:JSON.stringify({
+                    name:name,
+                    semester:sem,
+                    exam_type:exam,
+                    subject:subject,
+                    mark:mark
+                })
+            });
+        }
+    });
+
+    alert("✅ Marks Added");
+}
+
+function deleteMark(){
+
+let name = document.getElementById("del_name").value.toLowerCase().trim();
+let subject = document.getElementById("del_sub").value;
+
+fetch("/delete_mark", {
+method:"POST",
+headers:{ "Content-Type":"application/json" },
+body: JSON.stringify({ name:name, subject:subject })
+})
+.then(res=>res.json())
+.then(d=>{
+alert("Deleted Successfully");
+})
+}
+// ✅ ATTENDANCE FIX
+function addAttendance(){
+
+    let data = {
+        name: document.getElementById("att_name").value,
+        attendance: document.getElementById("attendance").value
+    };
+
+    fetch("http://127.0.0.1:5000/update_attendance", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(data)
+    })
+    .then(res => res.json())
+    .then(res => {
+        alert("✅ Attendance Updated");
+    })
+    .catch(err => console.log(err));
+}
+function addMonthAttendance(){
+
+let name = document.getElementById("att_name").value.toLowerCase().trim();
+let semester = document.getElementById("semester").value;
+let month = document.getElementById("month").value;
+let percentage = document.getElementById("percentage").value;
+
+if(!name || !month || !percentage){
+alert("Fill all fields ❌");
+return;
+}
+
+fetch("/add_month_attendance",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({name, semester, month, percentage})
+})
+.then(res=>res.json())
+.then(()=>{
+alert("✅ Saved");
+});
+}
+let name = document.getElementById("att_name").value.toLowerCase().trim();
+function addLibrary(){
+
+let data = {
+    name: document.getElementById("lib_name").value.toLowerCase().trim(),
+    book: document.getElementById("book").value,
+    issue: document.getElementById("issue").value,
+    return_date: document.getElementById("return").value
+};
+
+fetch("/add_library", {
+    method:"POST",
+    headers:{ "Content-Type":"application/json" },
+    body: JSON.stringify(data)
+})
+.then(res=>res.json())
+.then(res=>{
+    alert("✅ Library Added Successfully");
+});
+}
+
+function addSports(){
+
+let data = {
+    sport: document.getElementById("sport_name").value,
+    event: document.getElementById("event").value,
+    date: document.getElementById("date").value
+};
+
+fetch("/add_sports", {
+    method:"POST",
+    headers:{ "Content-Type":"application/json" },
+    body: JSON.stringify(data)
+})
+.then(res=>res.json())
+.then(res=>{
+    alert("✅ Sports Added Successfully");
+});
+}
+
+function addFees(){
+
+let data = {
+    name: document.getElementById("f_name").value.toLowerCase().trim(),
+    amount: document.getElementById("amount").value,
+    status: document.getElementById("status").value
+};
+
+fetch("/add_fees", {
+    method:"POST",
+    headers:{ "Content-Type":"application/json" },
+    body: JSON.stringify(data)
+})
+.then(res=>res.json())
+.then(res=>{
+    alert("✅ Fees Added Successfully");
+});
+}
+
+function addTimetable(){
+
+let data = {
+    day: document.getElementById("day").value,
+    subject: document.getElementById("subject").value,
+    time: document.getElementById("time").value
+};
+
+fetch("/add_timetable", {
+    method:"POST",
+    headers:{ "Content-Type":"application/json" },
+    body: JSON.stringify(data)
+})
+.then(res=>res.json())
+.then(res=>{
+    alert("✅ Timetable Added Successfully");
+});
+}
+
+function addAssignment(){
+
+let data = {
+    name: document.getElementById("a_name").value.toLowerCase().trim(),
+    title: document.getElementById("title").value,
+    due: document.getElementById("due").value
+};
+
+fetch("/add_assignment", {
+    method:"POST",
+    headers:{ "Content-Type":"application/json" },
+    body: JSON.stringify(data)
+})
+.then(res=>res.json())
+.then(res=>{
+    alert("✅ Assignment Added Successfully");
+});
+}function addNotification(){
+
+let data = {
+    note: document.getElementById("note").value
+};
+
+fetch("/add_notification", {
+    method:"POST",
+    headers:{ "Content-Type":"application/json" },
+    body: JSON.stringify(data)
+})
+.then(res=>res.json())
+.then(res=>{
+    alert("✅ Notification Added Successfully");
+});
+}
+
+function addPlacement(){
+
+let data = {
+    company: document.getElementById("company").value,
+    date: document.getElementById("date").value
+};
+
+fetch("/add_placement", {
+    method:"POST",
+    headers:{ "Content-Type":"application/json" },
+    body: JSON.stringify(data)
+})
+.then(res=>res.json())
+.then(res=>{
+    alert("✅ Placement Added Successfully");
+});
+}
+function addInfo(){
+
+    let data = {
+        type: document.getElementById("type").value,
+        content: document.getElementById("content").value
+    };
+
+    fetch("http://127.0.0.1:5000/add_info", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(data)
+    })
+    .then(res => res.json())
+    .then(res => {
+        alert("✅ Info Added Successfully");
+        console.log(res);
+    })
+    .catch(err => console.log(err));
+}
+</script>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>

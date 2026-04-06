@@ -1,0 +1,485 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Student Dashboard</title>
+
+<style>
+body { margin:0; font-family:Arial; display:flex; }
+.sidebar{
+    width:240px; height:100vh;
+    background:#2c3e50; color:white; padding-top:20px;
+}
+.sidebar h2{ text-align:center; }
+.sidebar a{
+    display:block; padding:12px 20px;
+    color:white; cursor:pointer; text-decoration:none;
+}
+.sidebar a:hover{ background:#1abc9c; }
+.main{ flex:1; padding:20px; background:#ecf0f1; }
+.card{
+    background:white; padding:20px;
+    border-radius:10px; margin-bottom:20px;
+}
+table{ width:100%; border-collapse:collapse; }
+th,td{ border:1px solid #ddd; padding:10px; text-align:center; }
+#motivationBox{
+    border-left:6px solid #1abc9c;
+    background:linear-gradient(135deg,#ffffff,#f0fdfc);
+    box-shadow:0 4px 10px rgba(0,0,0,0.05);
+    animation:fadeIn 0.5s ease-in-out;
+}
+
+#motivationText{
+    font-size:16px;
+    font-weight:500;
+    color:#2c3e50;
+    margin-top:10px;
+}
+
+@keyframes fadeIn{
+    from{opacity:0; transform:translateY(-10px);}
+    to{opacity:1; transform:translateY(0);}
+}
+.detail-box {
+    background: #ffffff;
+    padding: 15px 20px;
+    margin-bottom: 12px;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    display: flex;
+    justify-content: space-between;
+    font-size: 15px;
+}
+
+.detail-title {
+    font-weight: bold;
+    color: #2c3e50;
+}
+
+.detail-value {
+    color: #555;
+}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+<h2>🎓 Dashboard</h2>
+
+<a onclick="showSection('student')">👨‍🎓 Student</a>
+<a onclick="showSection('marks')">📊 Marks</a>
+<a onclick="showSection('attendance')">📅 Attendance</a>
+<a onclick="showSection('info')">📢 Info</a>
+<a onclick="showSection('library')">📚 Library</a>
+<a onclick="showSection('sports')">🏆 Sports</a>
+<a onclick="showSection('fees')">💰 Fees</a>
+<a onclick="showSection('timetable')">📅 Timetable</a>
+<a onclick="showSection('assignment')">📝 Assignment</a>
+<a onclick="showSection('notification')">🔔 Notification</a>
+<a onclick="showSection('placement')">🎯 Placement</a>
+<a onclick="openChatbot()">💬 Chatbot</a>
+</div>
+
+<div class="main">
+<div class="card" id="motivationBox">
+    <h3>✨ Daily Motivation</h3>
+    <p id="motivationText">Loading...</p>
+</div>
+<div style="display:flex; justify-content:space-between; align-items:center;">
+    <h2>Welcome {{ student_name }} 🎉</h2>
+
+    <button onclick="logout()" 
+    style="background:red; color:white; padding:10px; border:none; border-radius:5px; cursor:pointer;">
+        Logout
+    </button>
+</div>
+
+<div id="studentSection" class="card">
+<h3>Student Info</h3>
+<p id="studentData">Loading...</p>
+</div>
+
+<div id="marksSection" class="card" style="display:none;">
+<h3>Marks</h3>
+<div id="marksData"></div>
+</div>
+
+<div id="attendanceSection" class="card" style="display:none;">
+
+<h3>📊 Attendance</h3>
+
+<p id="attendanceData">Loading...</p>
+
+<canvas id="attChart"></canvas>
+
+</div>
+<div id="infoSection" class="card" style="display:none;">
+<h3>Info</h3>
+<p id="infoData"></p>
+</div>
+
+<div id="librarySection" class="card" style="display:none;">
+<h3>Library</h3>
+<div id="libraryData"></div>
+</div>
+
+<div id="sportsSection" class="card" style="display:none;">
+<h3>Sports</h3>
+<div id="sportsData"></div>
+</div>
+
+<div id="feesSection" class="card" style="display:none;">
+<h3>Fees</h3>
+<div id="feesData"></div>
+</div>
+
+<div id="timetableSection" class="card" style="display:none;">
+<h3>Timetable</h3>
+<div id="timetableData"></div>
+</div>
+
+<div id="assignmentSection" class="card" style="display:none;">
+<h3>Assignment</h3>
+<div id="assignmentData"></div>
+</div>
+
+<div id="notificationSection" class="card" style="display:none;">
+<h3>Notification</h3>
+<div id="notificationData"></div>
+</div>
+
+<div id="placementSection" class="card" style="display:none;">
+<h3>Placement</h3>
+<div id="placementData"></div>
+</div>
+
+</div>
+
+<script>
+
+let studentName = "{{ student_name }}";
+
+// ✅ FIX (important for chatbot)
+localStorage.setItem("studentName", studentName);
+
+let cleanName = studentName.toLowerCase().trim();
+
+/* SWITCH */
+function showSection(section){
+
+let all = [
+"student","marks","attendance","info","library",
+"sports","fees","timetable","assignment","notification","placement"
+];
+
+all.forEach(s=>{
+document.getElementById(s+"Section").style.display="none";
+});
+
+document.getElementById(section+"Section").style.display="block";
+
+loadData(section);
+if(section==="attendance"){
+    loadSimpleAttendance();
+}
+}
+
+/* LOAD DATA */
+function loadData(type){
+
+// STUDENT
+if(type==="student"){
+fetch("http://127.0.0.1:5000/student/" + encodeURIComponent(cleanName))
+.then(res=>res.json())
+.then(d=>{
+if(d.error){
+document.getElementById("studentData").innerText="No Data ❌";
+}else{
+document.getElementById("studentData").innerText =
+"👤 Name: " + d.name +
+"\n📧 Email: " + d.email +
+"\n📱 Phone: " + d.phone +
+"\n🏫 Department: " + d.department +
+"\n📘 Section: " + d.section +
+"\n🎓 Year: " + d.year +
+"\n📅 Joined Year: " + d.join_year +
+"\n🆔 Admission No: " + d.admission_no +
+"\n📊 Attendance: " + d.attendance + "%" +
+"\n📝 Internal: " + d.internal +
+"\n📘 Model: " + d.model +
+"\n🎓 Semester: " + d.semester +
+"\n🏆 Total %: " + d.total +
+"\n💰 Fees: " + d.fees;
+}
+})
+.catch(err=>{
+console.log(err);
+document.getElementById("studentData").innerText="Error loading data ❌";
+});
+}
+
+// MARKS
+if(type==="marks"){
+fetch("/get_marks/"+encodeURIComponent(cleanName))
+.then(res=>res.json())
+.then(data=>{
+let html="<table><tr><th>Sem</th><th>Exam</th><th>Subject</th><th>Mark</th></tr>";
+if(data.length===0) html+="<tr><td colspan='4'>No Data</td></tr>";
+data.forEach(d=>{
+html+=`<tr><td>${d[0]}</td><td>${d[1]}</td><td>${d[2]}</td><td>${d[3]}</td></tr>`;
+});
+html+="</table>";
+document.getElementById("marksData").innerHTML=html;
+});
+}
+
+// ATTENDANCE
+if(type==="attendance"){
+fetch("http://127.0.0.1:5000/get_attendance/"+encodeURIComponent(cleanName))
+.then(res=>res.json())
+.then(d=>{
+document.getElementById("attendanceData").innerText =
+d.attendance ? d.attendance + "%" : "No Data";
+});
+}
+function loadAttendanceChart(){
+
+let semester = document.getElementById("semSelect").value;
+
+fetch(`/get_month_attendance/${cleanName}/${semester}`)
+.then(res=>res.json())
+.then(data=>{
+
+if(data.length === 0){
+document.getElementById("totalAttendance").innerText = "No Data ❌";
+return;
+}
+
+// ORDER
+let sem1 = ["June","July","August","September","October","November","December"];
+let sem2 = ["January","February","March","April","May"];
+
+let order = (semester==="sem1") ? sem1 : sem2;
+
+// MAP
+let map = {};
+data.forEach(d=>{
+    map[d[0]] = d[1];
+});
+
+// FINAL
+let labels = [];
+let values = [];
+
+order.forEach(m=>{
+    if(map[m] !== undefined){
+        labels.push(m);
+        values.push(map[m]);
+    }
+});
+
+// TOTAL %
+let total = values.reduce((a,b)=>a+b,0)/values.length;
+document.getElementById("totalAttendance").innerText =
+"Total: " + total.toFixed(2) + "%";
+
+// DRAW GRAPH
+let ctx = document.getElementById("attChart");
+
+new Chart(ctx,{
+    type:"bar",
+    data:{
+        labels: labels,
+        datasets:[{
+            label:"Attendance %",
+            data: values
+        }]
+    }
+});
+console.log("DATA:", data);
+});
+}
+let chartInstance = null;
+
+function loadSimpleAttendance(){
+
+fetch("/get_attendance/" + encodeURIComponent(cleanName))
+.then(res=>res.json())
+.then(d=>{
+
+let att = d.attendance || 0;
+
+document.getElementById("attendanceData").innerText =
+"Attendance: " + att + "%";
+
+// 🔥 sample trend (for line graph look)
+let data = [att-10, att-5, att-2, att];
+
+let labels = ["Week 1","Week 2","Week 3","Current"];
+
+// destroy old graph
+if(chartInstance){
+    chartInstance.destroy();
+}
+
+let ctx = document.getElementById("attChart").getContext("2d");
+
+chartInstance = new Chart(ctx,{
+    type:"line",
+    data:{
+        labels: labels,
+        datasets:[{
+            label:"Attendance %",
+            data: data,
+            fill:true,
+            tension:0.3
+        }]
+    }
+});
+
+});
+}
+// INFO
+if(type==="info"){
+fetch("http://127.0.0.1:5000/get_info/exam")
+.then(res=>res.json())
+.then(d=>{
+    let msg="";
+    d.forEach(x=>{
+        msg += "📢 " + x[0] + "\n";
+    });
+    document.getElementById("infoData").innerText = msg || "No Info";
+});
+}
+
+// LIBRARY
+if(type==="library"){
+fetch("/get_library/"+encodeURIComponent(cleanName))
+.then(res=>res.json())
+.then(d=>{
+let txt="";
+if(d.length===0) txt="No Data";
+d.forEach(x=> txt+=x[0]+" (Return: "+x[2]+")\n");
+document.getElementById("libraryData").innerText=txt;
+});
+}
+
+// SPORTS
+if(type==="sports"){
+    fetch("http://127.0.0.1:5000/get_sports")
+    .then(res=>res.json())
+    .then(data=>{
+        let html="";
+        data.forEach(d=>{
+            html += d[0] + " - " + d[1] + " (" + d[2] + ")<br>";
+        });
+        document.getElementById("sportsData").innerHTML = html || "No Data";
+    });
+}
+
+// FEES
+if(type==="fees"){
+fetch("/get_fees/"+encodeURIComponent(cleanName))
+.then(res=>res.json())
+.then(d=>{
+let txt="";
+if(d.length===0) txt="No Data";
+d.forEach(x=> txt+=x[0]+" - "+x[1]+"\n");
+document.getElementById("feesData").innerText=txt;
+});
+}
+
+// TIMETABLE
+if(type==="timetable"){
+fetch("http://127.0.0.1:5000/get_timetable")
+.then(res=>res.json())
+.then(data=>{
+    let html="";
+    data.forEach(d=>{
+        html += d[0]+" - "+d[1]+" - "+d[2]+"<br>";
+    });
+    document.getElementById("timetableData").innerHTML = html || "No Data";
+});
+}
+
+// ASSIGNMENT
+if(type==="assignment"){
+fetch("/get_assignment/"+encodeURIComponent(cleanName))
+.then(res=>res.json())
+.then(d=>{
+let txt="";
+if(d.length===0) txt="No Data";
+d.forEach(x=> txt+=x[0]+" (Due: "+x[1]+")\n");
+document.getElementById("assignmentData").innerText=txt;
+});
+}
+
+// NOTIFICATION
+if(type==="notification"){
+fetch("http://127.0.0.1:5000/get_notification")
+.then(res=>res.json())
+.then(data=>{
+    let msg="";
+    data.forEach(x=> msg += x[0] + "\n");
+    document.getElementById("notificationData").innerText = msg || "No Notification";
+});
+}
+
+// PLACEMENT
+if(type==="placement"){
+fetch("http://127.0.0.1:5000/get_placement")
+.then(res=>res.json())
+.then(data=>{
+    let msg="";
+    data.forEach(x=> msg += x[0] + " - " + x[1] + "\n");
+    document.getElementById("placementData").innerText = msg || "No Placement";
+});
+}
+
+}
+function logout(){
+    localStorage.clear();   // clear chatbot name & data
+    window.location.href = "/login";  // go to login page
+}
+function openChatbot(){
+
+    // 🔥 student name pass to chatbot
+    localStorage.setItem("studentName", "{{ student_name }}");
+
+    // 👉 chatbot page open
+    window.location.href = "/chatbot";
+}
+function loadMotivation(){
+
+    let quotes = [
+        "Believe in yourself 💪",
+        "Success is not final, keep going 🚀",
+        "Small steps every day lead to big success 📈",
+        "Don't stop until you're proud 🔥",
+        "Hard work beats talent 🏆",
+        "Stay focused and never give up 🎯",
+        "Dream big and achieve bigger ✨"
+    ];
+
+    let today = new Date().getDate();
+    let quote = quotes[today % quotes.length];
+
+    let el = document.getElementById("motivationText");
+
+    if(el){
+        el.innerText = quote;   // ✅ FIX
+    }else{
+        console.log("❌ motivationText not found");
+    }
+}
+window.onload = function(){
+    showSection("student"); // default open
+}
+
+
+</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</body>
+</html>

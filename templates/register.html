@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Register</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: linear-gradient(to right, #43e97b, #38f9d7);
+            text-align: center;
+        }
+
+        .box {
+            background: white;
+            padding: 25px;
+            margin: 80px auto;
+            width: 320px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 10px gray;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+        }
+
+        input {
+            width: 90%;
+            padding: 10px;
+            margin: 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            padding: 10px;
+            width: 95%;
+            background: green;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: darkgreen;
+        }
+
+        a {
+            text-decoration: none;
+            color: blue;
+        }
+
+        .flash {
+            padding: 8px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+        }
+
+        .flash.error {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .flash.success {
+            background: #2ecc71;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="box">
+    <h2>Register</h2>
+
+    <!-- ✅ Flask flash messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <!-- Form -->
+    <form method="POST" action="{{ url_for('register') }}" onsubmit="return validateRegister()">
+        <input type="text" id="name" name="name" placeholder="Full Name"><br>
+        <input type="text" id="username" name="username" placeholder="Username"><br>
+        <input type="email" id="email" name="email" placeholder="Email"><br>
+        <input type="password" id="password" name="password" placeholder="Password"><br>
+
+        <!-- NEW FIELDS -->
+        <input type="text" id="department" name="department" placeholder="Department"><br>
+        <input type="text" id="year" name="year" placeholder="Year"><br>
+
+        <button type="submit">Register</button>
+    </form>
+
+    <p>Already have an account? <a href="{{ url_for('home') }}">Login</a></p>
+</div>
+
+<!-- JavaScript -->
+<script>
+function validateRegister() {
+    let name = document.getElementById("name").value;
+    let username = document.getElementById("username").value;
+    let email = document.getElementById("email").value;
+    let password = document.getElementById("password").value;
+    let department = document.getElementById("department").value;
+    let year = document.getElementById("year").value;
+
+    if (name === "" || username === "" || email === "" || password === "" || department === "" || year === "") {
+        alert("All fields are required");
+        return false;
+    }
+
+    if (!email.includes("@")) {
+        alert("Enter valid email");
+        return false;
+    }
+
+    if (password.length < 4) {
+        alert("Password must be at least 4 characters");
+        return false;
+    }
+
+    return true;
+}
+</script>
+
+</body>
+</html>
